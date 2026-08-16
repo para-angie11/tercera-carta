@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Jardín Dragón-Fruta</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐉</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Baloo+2:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --red-deep: #B01030;
+      --red-bright: #E8283F;
+      --maroon: #5C0C18;
+      --gold: #E7B94C;
+      --gold-bright: #FFD873;
+      --gold-dim: #8A6A24;
+      --cream: #FFF6E4;
+      --black: #160D0A;
+      --black-soft: #241512;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-hard: 0 10px 0 rgba(0, 0, 0, .35);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(120% 90% at 50% -10%, #3a0f16 0%, var(--black) 55%),
+        linear-gradient(180deg, var(--black) 0%, var(--black-soft) 100%);
+      color: var(--cream);
+      font-family: 'Baloo 2', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(231, 185, 76, .08) 0, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(224, 40, 63, .10) 0, transparent 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---------- Header ---------- */
+    .dedication {
+      text-align: center;
+      font-family: 'Baloo 2';
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: .85;
+      margin: 0 0 4px;
+    }
+
+    .dedication span {
+      color: var(--red-bright);
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      text-align: center;
+      font-size: clamp(26px, 7.5vw, 34px);
+      margin: 0 0 2px;
+      letter-spacing: .02em;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold) 55%, var(--gold-dim));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, .4);
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #e0c9a8;
+      opacity: .75;
+      margin: 0 0 18px;
+      font-style: italic;
+    }
+
+    /* ---------- Currency ---------- */
+    .currency-box {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .currency-value {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(34px, 11vw, 46px);
+      color: var(--cream);
+      line-height: 1;
+      text-shadow: 0 3px 0 var(--maroon), 0 0 24px rgba(231, 185, 76, .35);
+    }
+
+    .currency-label {
+      font-size: 13px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .currency-rate {
+      font-size: 13px;
+      color: #caa;
+      margin-top: 2px;
+      min-height: 16px;
+    }
+
+    /* ---------- Mascot / click zone ---------- */
+    .stage {
+      position: relative;
+      width: min(72vw, 270px);
+      height: min(72vw, 270px);
+      margin: 18px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 0;
+      animation: spin 16s linear infinite;
+      pointer-events: none;
+    }
+
+    .orbit .charm {
+      position: absolute;
+      font-size: clamp(20px, 6vw, 26px);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5));
+      animation: counterspin 16s linear infinite;
+      top: var(--cy, 50%);
+      left: var(--cx, 50%);
+      transform: translate(-50%, -50%);
+      transition: opacity .3s ease;
+    }
+
+    .orbit .charm.enter {
+      animation: counterspin 16s linear infinite, charmPop .4s ease;
+    }
+
+    @keyframes charmPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.2);
+      }
+
+      70% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.25);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes counterspin {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    .wings {
+      position: absolute;
+      inset: -6% -18% 0 -18%;
+      z-index: 0;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4));
+      opacity: .95;
+    }
+
+    .mascot-btn {
+      position: relative;
+      z-index: 2;
+      width: 62%;
+      height: 62%;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background:
+        radial-gradient(circle at 34% 28%, var(--gold-bright) 0%, var(--red-bright) 34%, var(--red-deep) 68%, var(--maroon) 100%);
+      box-shadow:
+        inset 0 -10px 18px rgba(0, 0, 0, .45),
+        inset 0 8px 14px rgba(255, 216, 115, .35),
+        0 0 0 6px var(--black-soft),
+        0 0 0 9px var(--gold-dim),
+        0 14px 26px rgba(0, 0, 0, .55);
+      transition: transform .08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-btn:active {
+      transform: scale(.9);
+    }
+
+    .mascot-face {
+      width: 60%;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4));
+    }
+
+    .mascot-btn.bounce {
+      animation: bounce .28s ease;
+    }
+
+    @keyframes bounce {
+      0% {
+        transform: scale(1);
+      }
+
+      35% {
+        transform: scale(.88) rotate(-2deg);
+      }
+
+      70% {
+        transform: scale(1.05) rotate(1deg);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .horn {
+      position: absolute;
+      width: 16%;
+      top: -6%;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+      z-index: 3;
+    }
+
+    .horn.left {
+      left: 20%;
+      transform: rotate(-12deg);
+    }
+
+    .horn.right {
+      right: 20%;
+      transform: rotate(12deg) scaleX(-1);
+    }
+
+    .floaters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .floater {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, .6);
+      animation: floatUp .9s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(.8);
+      }
+
+      15% {
+        transform: translate(-50%, -70%) scale(1.15);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -160%) scale(1);
+      }
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 14px;
+      animation: sparkOut .6s ease-out forwards;
+    }
+
+    @keyframes sparkOut {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translate(0, 0) scale(.6);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.1) rotate(120deg);
+      }
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #caa;
+      opacity: .6;
+      margin: 2px 0 18px;
+    }
+
+    /* ---------- Sections ---------- */
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 22px 2px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+    }
+
+    .upgrades-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #2a1712, #1c110d);
+      border: 1px solid rgba(231, 185, 76, .18);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+      transition: transform .08s ease, border-color .15s ease;
+      cursor: pointer;
+      text-align: left;
+      color: var(--cream);
+      font-family: 'Baloo 2';
+      width: 100%;
+    }
+
+    .card:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+    }
+
+    .card:not(:disabled):active {
+      transform: scale(.97);
+    }
+
+    .card.affordable {
+      border-color: rgba(231, 185, 76, .55);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 12px rgba(231, 185, 76, .12);
+    }
+
+    .card-icon {
+      font-size: 26px;
+      width: 42px;
+      height: 42px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, var(--red-bright), var(--red-deep));
+      border-radius: 12px;
+      box-shadow: inset 0 -4px 6px rgba(0, 0, 0, .4), inset 0 3px 4px rgba(255, 255, 255, .15);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .card-desc {
+      font-size: 11.5px;
+      color: #c9a;
+      opacity: .7;
+      margin-top: 1px;
+    }
+
+    .card-owned {
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(231, 185, 76, .12);
+      border-radius: 6px;
+      padding: 1px 6px;
+      display: inline-block;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .card-right {
+      text-align: right;
+      flex: none;
+    }
+
+    .card-cost {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold-bright);
+    }
+
+    .card-prod {
+      font-size: 10.5px;
+      color: #c9a;
+      opacity: .7;
+      margin-top: 2px;
+    }
+
+    .upgrade-boosts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .boost-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(231, 185, 76, .14), rgba(224, 40, 63, .10));
+      border: 1px solid rgba(231, 185, 76, .35);
+      color: var(--cream);
+      font-family: 'Baloo 2';
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .boost-card:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .boost-card.done {
+      opacity: .55;
+    }
+
+    .boost-card:not(:disabled):active {
+      transform: scale(.97);
+    }
+
+    .stats-box {
+      margin-top: 24px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(231, 185, 76, .15);
+      font-size: 12.5px;
+      color: #c9a;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .stats-box b {
+      color: var(--gold);
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 14px auto 0;
+      background: none;
+      border: 1px solid rgba(224, 40, 63, .4);
+      color: #e88;
+      font-family: 'Baloo 2';
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      opacity: .55;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #a88;
+      opacity: .55;
+      margin-top: 22px;
+      font-style: italic;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: var(--black);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <p class="dedication">Hecho con cariño <span>♥</span> para mi chama</p>
+    <h1>Jardín Dragón</h1>
+    <p class="subtitle">Cultiva, recolecta, despierta al dragón</p>
+
+    <div class="currency-box">
+      <div class="currency-value" id="currencyValue">0</div>
+      <div class="currency-label">Néctar Dorado</div>
+      <div class="currency-rate" id="rateValue">+0 por segundo</div>
+    </div>
+
+    <div class="stage">
+      <svg class="wings" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E7B94C" />
+            <stop offset="55%" stop-color="#B01030" />
+            <stop offset="100%" stop-color="#5C0C18" />
+          </linearGradient>
+        </defs>
+        <path d="M100 100 C 60 70, 10 75, 2 40 C 30 55, 55 55, 78 78 Z" fill="url(#wingGrad)" opacity="0.92" />
+        <path d="M100 100 C 140 70, 190 75, 198 40 C 170 55, 145 55, 122 78 Z" fill="url(#wingGrad)" opacity="0.92" />
+        <path d="M100 100 C 65 88, 25 95, 15 118 C 42 118, 62 112, 82 100 Z" fill="url(#wingGrad)" opacity="0.7" />
+        <path d="M100 100 C 135 88, 175 95, 185 118 C 158 118, 138 112, 118 100 Z" fill="url(#wingGrad)"
+          opacity="0.7" />
+      </svg>
+
+      <svg class="horn left" viewBox="0 0 20 40" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 40 C 0 24, 8 12, 18 0 C 14 16, 14 28, 10 40 Z" fill="#E7B94C" />
+      </svg>
+      <svg class="horn right" viewBox="0 0 20 40" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 40 C 0 24, 8 12, 18 0 C 14 16, 14 28, 10 40 Z" fill="#E7B94C" />
+      </svg>
+
+      <div class="orbit" id="orbit">
+      </div>
+
+      <button class="mascot-btn" id="mascotBtn" aria-label="Toca al dragón para recolectar néctar">
+        <svg class="mascot-face" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="30" cy="26" rx="8" ry="10" fill="#160D0A" />
+          <ellipse cx="70" cy="26" rx="8" ry="10" fill="#160D0A" />
+          <ellipse cx="32" cy="23" rx="2.6" ry="3" fill="#FFF6E4" />
+          <ellipse cx="72" cy="23" rx="2.6" ry="3" fill="#FFF6E4" />
+          <path d="M20 46 Q50 60 80 46 Q50 54 20 46 Z" fill="#5C0C18" />
+          <path d="M32 46 L36 40 L40 46 Z" fill="#FFF6E4" />
+          <path d="M60 46 L64 40 L68 46 Z" fill="#FFF6E4" />
+        </svg>
+      </button>
+
+      <div class="floaters" id="floaters"></div>
+    </div>
+    <p class="tap-hint">Toca al dragón para recolectar fruta (se supone que es ananas)</p>
+
+    <div class="section-title">Poder de toque</div>
+    <div class="upgrade-boosts" id="boostsList"></div>
+
+    <div class="section-title">Huerto y guardianes</div>
+    <div class="upgrades-list" id="upgradesList"></div>
+
+    <div class="stats-box">
+      <div>Toques totales: <b id="statClicks">0</b></div>
+      <div>Néctar total: <b id="statTotal">0</b></div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Reiniciar progreso</button>
+    <p class="footer-note">🐉 La quiero mucho chama jejejejeje 🐉</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SAVE_KEY = "angieFruitDragonSave_v1";
+
+      const generators = [
+        { id: "cherry", name: "Cerezo Encantado", emoji: "🍒", baseCost: 15, baseProd: 0.1, desc: "Gotea néctar dulce sin parar." },
+        { id: "pineapple", name: "Piña Dorada", emoji: "🍍", baseCost: 100, baseProd: 1, desc: "Crece bajo un sol que nunca se pone." },
+        { id: "mango", name: "Mango Ancestral", emoji: "🥭", baseCost: 1100, baseProd: 8, desc: "Sus frutos maduran con magia antigua." },
+        { id: "egg", name: "Huevo de Dragón", emoji: "🥚", baseCost: 12000, baseProd: 47, desc: "Tibio al tacto, a punto de eclosionar." },
+        { id: "hatchling", name: "Cría Dragón", emoji: "🐲", baseCost: 130000, baseProd: 260, desc: "Recolecta con sus pequeñas garras doradas." },
+        { id: "guardian", name: "Guardián de Escamas Doradas", emoji: "🐉", baseCost: 1400000, baseProd: 1400, desc: "Vela por el huerto sagrado día y noche." },
+        { id: "temple", name: "Templo de la Fruta Eterna", emoji: "⛩️", baseCost: 20000000, baseProd: 7800, desc: "De aquí nace todo el néctar del reino." },
+        { id: "milk", name: "Leche de Ananas", emoji: "🍼", baseCost: 50000000, baseProd: 9900, desc: "Que hace esto aca?" }
+      ];
+
+      const clickBoosts = [
+        { id: "claw", name: "Garra Afilada", desc: "+1 néctar por toque", cost: 100, apply: s => s.clickPower += 1 },
+        { id: "breath", name: "Aliento Dorado", desc: "Duplica tu poder de toque", cost: 2500, apply: s => s.clickPower *= 2 },
+        { id: "crown", name: "Corona de Angie", desc: "Triplica tu poder de toque", cost: 75000, apply: s => s.clickPower *= 3 },
+        { id: "pride", name: "You have no proud?", desc: "cuatriplicaa tu poder de toque", cost: 250000, apply: s => s.clickPower *= 4 },
+        { id: "chamo", name: "Chamo", desc: "Si me compra le ayudo a ganar mas plata jeje", cost: 500000, apply: s => s.clickPower *= 5 }
+      ];
+
+      let state = {
+        nectar: 0,
+        totalEarned: 0,
+        totalClicks: 0,
+        clickPower: 1,
+        owned: {},
+        boughtBoosts: {}
+      };
+      generators.forEach(g => state.owned[g.id] = 0);
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = Object.assign(state, parsed);
+            generators.forEach(g => { if (!(g.id in state.owned)) state.owned[g.id] = 0; });
+          }
+        } catch (e) { console.warn("No se pudo cargar el progreso", e); }
+      }
+      function save() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
+      }
+
+      function costFor(gen) {
+        const owned = state.owned[gen.id];
+        return Math.ceil(gen.baseCost * Math.pow(1.15, owned));
+      }
+      function totalRate() {
+        return generators.reduce((sum, g) => sum + g.baseProd * state.owned[g.id], 0);
+      }
+
+      function fmt(n) {
+        if (n < 1000) return (Math.floor(n * 10) / 10).toString().replace(/\.0$/, "");
+        const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx"];
+        let u = -1;
+        let v = n;
+        while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
+        return v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + units[u];
+      }
+
+      const currencyValueEl = document.getElementById("currencyValue");
+      const rateValueEl = document.getElementById("rateValue");
+      const statClicksEl = document.getElementById("statClicks");
+      const statTotalEl = document.getElementById("statTotal");
+      const upgradesListEl = document.getElementById("upgradesList");
+      const boostsListEl = document.getElementById("boostsList");
+      const mascotBtn = document.getElementById("mascotBtn");
+      const floatersEl = document.getElementById("floaters");
+      const orbitEl = document.getElementById("orbit");
+      const orbitFruitIds = ["cherry", "pineapple", "mango"];
+
+      function renderOrbit() {
+        const activeFruits = generators.filter(g => orbitFruitIds.includes(g.id) && state.owned[g.id] > 0);
+        const activeIds = activeFruits.map(g => g.id);
+
+        Array.from(orbitEl.children).forEach(c => {
+          if (!activeIds.includes(c.dataset.id)) c.remove();
+        });
+
+        activeFruits.forEach((g, i) => {
+          let el = orbitEl.querySelector(`[data-id="${g.id}"]`);
+          const angle = -90 + i * (360 / activeFruits.length);
+          const rad = angle * Math.PI / 180;
+          const cx = 50 + 46 * Math.cos(rad);
+          const cy = 50 + 46 * Math.sin(rad);
+          if (!el) {
+            el = document.createElement("div");
+            el.className = "charm enter";
+            el.dataset.id = g.id;
+            el.textContent = g.emoji;
+            orbitEl.appendChild(el);
+          }
+          el.style.setProperty("--cx", cx + "%");
+          el.style.setProperty("--cy", cy + "%");
+        });
+      }
+
+      function renderCurrency() {
+        currencyValueEl.textContent = fmt(state.nectar);
+        rateValueEl.textContent = `+${fmt(totalRate())} por segundo`;
+        statClicksEl.textContent = fmt(state.totalClicks);
+        statTotalEl.textContent = fmt(state.totalEarned);
+      }
+
+      function renderShop() {
+        upgradesListEl.innerHTML = "";
+        generators.forEach(g => {
+          const cost = costFor(g);
+          const affordable = state.nectar >= cost;
+          const btn = document.createElement("button");
+          btn.className = "card" + (affordable ? " affordable" : "");
+          btn.disabled = !affordable;
+          btn.innerHTML = `
+        <div class="card-icon">${g.emoji}</div>
+        <div class="card-body">
+          <div class="card-name">${g.name}</div>
+          <div class="card-desc">${g.desc}</div>
+          <div class="card-owned">x${state.owned[g.id]}</div>
+        </div>
+        <div class="card-right">
+          <div class="card-cost">${fmt(cost)}</div>
+          <div class="card-prod">+${fmt(g.baseProd)}/s c/u</div>
+        </div>
+      `;
+          btn.addEventListener("click", () => buyGenerator(g));
+          upgradesListEl.appendChild(btn);
+        });
+      }
+
+      function renderBoosts() {
+        boostsListEl.innerHTML = "";
+        clickBoosts.forEach(b => {
+          const bought = !!state.boughtBoosts[b.id];
+          const affordable = state.nectar >= b.cost;
+          const btn = document.createElement("button");
+          btn.className = "boost-card" + (bought ? " done" : "");
+          btn.disabled = bought || !affordable;
+          btn.innerHTML = `
+        <div class="card-icon">💎</div>
+        <div class="card-body">
+          <div class="card-name">${b.name}</div>
+          <div class="card-desc">${bought ? "Adquirido" : b.desc}</div>
+        </div>
+        <div class="card-right">
+          <div class="card-cost">${bought ? "✔" : fmt(b.cost)}</div>
+        </div>
+      `;
+          if (!bought) {
+            btn.addEventListener("click", () => buyBoost(b));
+          }
+          boostsListEl.appendChild(btn);
+        });
+      }
+
+      function buyGenerator(g) {
+        const cost = costFor(g);
+        if (state.nectar < cost) return;
+        state.nectar -= cost;
+        state.owned[g.id] += 1;
+        renderCurrency(); renderShop(); renderBoosts(); renderOrbit();
+        save();
+      }
+
+      function buyBoost(b) {
+        if (state.boughtBoosts[b.id] || state.nectar < b.cost) return;
+        state.nectar -= b.cost;
+        state.boughtBoosts[b.id] = true;
+        b.apply(state);
+        renderCurrency(); renderShop(); renderBoosts();
+        save();
+      }
+
+      const sparkEmojis = ["🍒", "🍍", "🥭", "✨"];
+      function spawnFloater(x, y, amount) {
+        const el = document.createElement("div");
+        el.className = "floater";
+        el.textContent = "+" + fmt(amount);
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        floatersEl.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+
+        for (let i = 0; i < 3; i++) {
+          const s = document.createElement("div");
+          s.className = "spark";
+          s.textContent = sparkEmojis[Math.floor(Math.random() * sparkEmojis.length)];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 30 + Math.random() * 30;
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+          s.style.left = x + "px";
+          s.style.top = y + "px";
+          floatersEl.appendChild(s);
+          setTimeout(() => s.remove(), 650);
+        }
+      }
+
+      function handleClick(e) {
+        state.nectar += state.clickPower;
+        state.totalEarned += state.clickPower;
+        state.totalClicks += 1;
+
+        mascotBtn.classList.remove("bounce");
+        void mascotBtn.offsetWidth;
+        mascotBtn.classList.add("bounce");
+
+        const rect = mascotBtn.getBoundingClientRect();
+        const stageRect = mascotBtn.parentElement.getBoundingClientRect();
+        let clientX, clientY;
+        if (e.changedTouches && e.changedTouches.length) {
+          clientX = e.changedTouches[0].clientX;
+          clientY = e.changedTouches[0].clientY;
+        } else {
+          clientX = e.clientX || (rect.left + rect.width / 2);
+          clientY = e.clientY || (rect.top + rect.height / 2);
+        }
+        const x = clientX - stageRect.left;
+        const y = clientY - stageRect.top;
+        spawnFloater(x, y, state.clickPower);
+
+        renderCurrency(); renderShop(); renderBoosts();
+      }
+
+      mascotBtn.addEventListener("click", handleClick);
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (confirm("¿Seguro que quieres reiniciar todo tu progreso? Esta acción no se puede deshacer.")) {
+          localStorage.removeItem(SAVE_KEY);
+          location.reload();
+        }
+      });
+
+      // Game loop: passive production, ticks every 200ms for smoothness
+      let last = Date.now();
+      setInterval(() => {
+        const now = Date.now();
+        const dt = (now - last) / 1000;
+        last = now;
+        const gain = totalRate() * dt;
+        if (gain > 0) {
+          state.nectar += gain;
+          state.totalEarned += gain;
+          renderCurrency();
+        }
+      }, 200);
+
+      // Re-render shop periodically so affordability states stay fresh
+      setInterval(() => { renderShop(); renderBoosts(); }, 1000);
+
+      // Autosave
+      setInterval(save, 5000);
+      window.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+      window.addEventListener("beforeunload", save);
+
+      // Init
+      load();
+      renderCurrency();
+      renderShop();
+      renderBoosts();
+      renderOrbit();
+    })();
+  </script>
+</body>
+
+</html>
